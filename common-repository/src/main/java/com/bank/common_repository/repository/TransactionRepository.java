@@ -16,25 +16,21 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
     @Query("SELECT CAST(SUBSTRING(t.transactionId, 5) AS long) FROM TransactionEntity t ORDER BY t.transactionId DESC LIMIT 1")
     Long findMaxTransactionNumericPart();
 
-    // Original methods
-    List<TransactionEntity> findByFromAccountId(String fromAccountId);
-    
-    List<TransactionEntity> findByFromAccountIdAndInitiatedTimestampBetween(
-            String fromAccountId, LocalDateTime start, LocalDateTime end);
-
-    // NEW: Search by either unpadded or padded account ID
+    // Fetch transactions where the account is EITHER sender OR receiver
     @Query("SELECT t FROM TransactionEntity t WHERE " +
-           "(t.fromAccountId = :unpaddedId OR t.fromAccountId = :paddedId) " +
+           "(t.fromAccountId = :unpaddedId OR t.fromAccountId = :paddedId OR " +
+           "t.toAccountId = :unpaddedId OR t.toAccountId = :paddedId) " +
            "ORDER BY t.initiatedTimestamp DESC")
-    List<TransactionEntity> findByFromAccountIdFlexible(
+    List<TransactionEntity> findByAccountIdFlexible(
             @Param("unpaddedId") String unpaddedId,
             @Param("paddedId") String paddedId);
 
     @Query("SELECT t FROM TransactionEntity t WHERE " +
-           "(t.fromAccountId = :unpaddedId OR t.fromAccountId = :paddedId) " +
+           "(t.fromAccountId = :unpaddedId OR t.fromAccountId = :paddedId OR " +
+           "t.toAccountId = :unpaddedId OR t.toAccountId = :paddedId) " +
            "AND t.initiatedTimestamp BETWEEN :start AND :end " +
            "ORDER BY t.initiatedTimestamp DESC")
-    List<TransactionEntity> findByFromAccountIdFlexibleAndTimestampBetween(
+    List<TransactionEntity> findByAccountIdFlexibleAndTimestampBetween(
             @Param("unpaddedId") String unpaddedId,
             @Param("paddedId") String paddedId,
             @Param("start") LocalDateTime start,
